@@ -41,18 +41,25 @@ if [ -f ~/.bash_aliases ]; then
     . ~/.bash_aliases
 fi
 
+export PYTHONDONTWRITEBYTECODE=1
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:$PATH"
+
 # just a bit of a wisdom for every new terminal session (but not in vim)
-if [ -z "$VIMRUNTIME" ]; then
+if [ -z "${VIMRUNTIME:-}" ] && command -v fortune >/dev/null &&
+   command -v cowsay >/dev/null && command -v lolcat >/dev/null; then
   fortune -sa | cowsay | lolcat
 fi
 
-eval "$(fasd --init auto)"
-
-eval "$(starship init bash)"
-
-export PYTHONDONTWRITEBYTECODE=1
-
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$HOME/bin:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:$PATH"
-. "$HOME/.cargo/env"
-
-source /home/mbolshov/.config/broot/launcher/bash/br
+if command -v fasd >/dev/null; then
+    eval "$(fasd --init auto)"
+fi
+if command -v starship >/dev/null; then
+    eval "$(starship init bash)"
+fi
+if command -v fzf >/dev/null && fzf_init=$(fzf --bash 2>/dev/null); then
+    eval "$fzf_init"
+    unset fzf_init
+fi
+if [ -r "$HOME/.config/broot/launcher/bash/br" ]; then
+    source "$HOME/.config/broot/launcher/bash/br"
+fi

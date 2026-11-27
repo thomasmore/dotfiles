@@ -1,33 +1,76 @@
 #!/bin/bash
 
-sudo add-apt-repository ppa:neovim-ppa/unstable
-sudo apt update
-sudo apt install clang gcc clangd gdb lldb cmake make ninja-build curl neovim ruby ruby-dev gem htop tig tmux pip pipx fish lolcat cowsay fortunes fortune-mod ripgrep fasd npm rbenv rofi tree-sitter-cli
+if [[ ${BASH_SOURCE[0]} != "$0" ]]; then
+  printf 'Run ~/.dotfiles/install as an executable, not with source.\n' >&2
+  return 1
+fi
+set -Eeuo pipefail
 
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-brew install fd bat fzf git-delta lua-language-server broot
+if (( EUID == 0 )); then
+  printf 'Run this installer as your normal user, not with sudo.\n' >&2
+  exit 1
+fi
 
-curl -fsSL https://tailscale.com/install.sh | sh
-pipx install tldr
+. /etc/os-release
+if [[ ${ID:-} != ubuntu ]]; then
+  printf 'This installer expects Ubuntu (found %s).\n' "${ID:-unknown}" >&2
+  exit 1
+fi
 
-sudo snap install solargraph
+step=setup
+trap 'printf "Install failed during %s (line %s).\n" "$step" "$LINENO" >&2' ERR
 
-npm i -g bash-language-server
+cd "$HOME"
+user_bin="$HOME/.local/bin"
+mkdir -p "$user_bin"
+export PATH="$user_bin:$HOME/.cargo/bin:$PATH"
 
-npm i -g @earendil-works/pi-coding-agent
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
 
-git clone --depth 1 https://github.com/junegunn/fzf.git $HOME/.fzf
-$HOME/.fzf/install
+step='Ubuntu packages'
+sudo apt-get update
+sudo apt-get install build-essential clang clangd gdb lldb cmake ninja-build \
+  ca-certificates curl file git procps ruby ruby-dev htop tig tmux python3-pip \
+  pipx fish lolcat cowsay fortune-mod fortunes ripgrep fasd rbenv rofi
 
-# vim.pack installs all plugins on first start (non-interactively in headless mode)
-nvim --headless -c 'quitall' </dev/null
+step='Homebrew packages'
+brew=/home/linuxbrew/.linuxbrew/bin/brew
+if [[ ! -x $brew ]]; then
+  curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh -o "$scratch/brew.sh"
+  /bin/bash "$scratch/brew.sh"
+fi
+brew_env=$("$brew" shellenv bash)
+eval "$brew_env"
+export PATH="$user_bin:$HOME/.cargo/bin:$PATH"
+"$brew" install fd bat fzf git-delta lua-language-server broot node neovim tree-sitter-cli starship
 
-curl https://sh.rustup.rs -sSf | sh
+step='Tailscale'
+if ! command -v tailscale >/dev/null; then
+  curl -fsSL https://tailscale.com/install.sh -o "$scratch/tailscale.sh"
+  sh "$scratch/tailscale.sh"
+fi
 
-sh -c "$(curl -fsSL https://starship.rs/install.sh)"
+step='User CLI tools'
+PIPX_BIN_DIR="$user_bin" pipx install tldr
+/usr/bin/gem install --user-install --bindir "$user_bin" --no-document solargraph
+npm install --global --prefix "$HOME/.local" bash-language-server @earendil-works/pi-coding-agent
 
-chsh -s /usr/bin/fish
-fish -c 'curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher'
-fish -c 'fisher install fishgretel/fasd'
-fish -c 'fisher install wfxr/forgit'
-fish -c 'fisher install catppuccin/fish'
+step='Rust'
+if ! command -v rustup >/dev/null; then
+  curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs -o "$scratch/rustup.sh"
+  sh "$scratch/rustup.sh" -y --no-modify-path
+fi
+
+step='Fish plugins'
+if ! fish -c 'type -q fisher'; then
+  curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish -o "$scratch/fisher.fish"
+  fish -c 'source "$argv[1]"; and fisher install jorgebucaran/fisher' -- "$scratch/fisher.fish"
+fi
+fish -c 'fisher install fishgretel/fasd wfxr/forgit catppuccin/fish'
+
+step='Neovim plugins'
+nvim --headless '+lua if vim.v.errmsg ~= "" then vim.cmd.cquit() end' +quitall </dev/null
+
+printf 'Install complete. Open a new terminal to reload your shell config.\n'
+printf 'To make Fish your login shell, run: chsh -s /usr/bin/fish\n'
