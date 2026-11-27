@@ -1,31 +1,39 @@
 {
-  "lastChangelogVersion": "1.5.0",
+  "lastChangelogVersion": "1.6.1",
   "packages": [
-    "npm:pi-multi-pass",
     "git:github.com/cgxeiji/pi-emote",
     "npm:@juicesharp/rpiv-ask-user-question",
     "npm:@juicesharp/rpiv-btw",
     "npm:pi-web-access",
     "npm:pi-schedule-prompt",
-    "npm:@gotgenes/pi-anthropic-auth",
-    "npm:@narumitw/pi-retry"
+    "npm:@narumitw/pi-retry",
+    "npm:pi-subs-usage",
+    "npm:pi-footer"
   ],
-  "defaultProvider": "devagent",
-  "defaultModel": "cortex",
-  "defaultThinkingLevel": "high",
+  "defaultProvider": "openai-codex",
+  "defaultModel": "gpt-6.2-sol",
+  "defaultThinkingLevel": "medium",
   "defaultTools": [
     "+codemode"
   ],
-  "hideThinkingBlock": true,
+  "hideThinkingBlock": false,
   "theme": "dark",
   "terminal": {
     "showTerminalProgress": true
   },
-  "showCacheMissNotices": true,
   "extensionChangelogVersions": {
     "{\"source\":\"git:github.com/cgxeiji/pi-emote\",\"scope\":\"user\"}": "0.3.0",
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.47.0",
-    "{\"source\":\"npm:pi-schedule-prompt\",\"scope\":\"user\"}": "0.4.1",
-    "{\"source\":\"npm:@gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.4.4"
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
+    "{\"source\":\"npm:pi-schedule-prompt\",\"scope\":\"user\"}": "0.5.1",
+    "{\"source\":\"npm:@gotgenes/pi-anthropic-auth\",\"scope\":\"user\"}": "3.4.4",
+    "{\"source\":\"npm:pi-subs-usage\",\"scope\":\"user\"}": "0.1.2",
+    "{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0",
+    "{\"source\":\"npm:pi-footer\",\"scope\":\"user\"}": "0.5.1"
+  },
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
   }
 }

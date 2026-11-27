@@ -10,10 +10,6 @@ nmap('<up>', '<c-w><up>')
 nmap('<down>', '<c-w><down>')
 nmap('<left>', '<c-w><left>')
 nmap('<right>', '<c-w><right>')
-nmap('<m-l>', '<c-w>l')
-nmap('<m-h>', '<c-w>h')
-nmap('<m-k>', '<c-w>k')
-nmap('<m-j>', '<c-w>j')
 
 -- Quickfix
 nmap('<leader>o', function() vim.cmd.copen(); vim.cmd.cbottom() end, 'Open quickfix')
