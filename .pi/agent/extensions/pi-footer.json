@@ -12,7 +12,7 @@
       { "type": "git-branch", "options": { "icon": " ", "text": "no repo", "hideWhenEmpty": false, "fg": "blue", "bg": "ansi256:19" } },
       { "type": "git-status", "options": { "icon": " ", "hideWhenEmpty": true, "fg": "blue", "bg": "ansi256:19" } },
       { "type": "custom-text", "options": { "text": " ", "bg": "ansi256:19" } },
-      { "id": "local-git-end-without-quota", "type": "separator", "options": { "separator": "custom", "text": "\uE0B1", "fg": "blue", "bg": "ansi256:19" } },
+      { "id": "local-git-end-without-quota", "type": "separator", "options": { "separator": "custom", "text": "\uE0B9", "fg": "blue", "bg": "ansi256:19" } },
       { "id": "local-quota-start", "type": "separator", "options": { "separator": "custom", "text": "\uE0B8 ", "fg": "ansi256:19", "bg": "ansi256:18" } },
       { "id": "local-quota-value", "type": "external-status", "options": { "externalStatusKey": "pi-subs-usage", "hideWhenEmpty": true, "fg": "magenta", "bg": "ansi256:18" } },
       { "id": "local-quota-padding", "type": "custom-text", "options": { "text": " ", "bg": "ansi256:18" } },
