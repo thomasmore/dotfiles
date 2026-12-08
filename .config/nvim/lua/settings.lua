@@ -74,11 +74,19 @@ aucmd('TextYankPost', settings_augroup, '*', function()
   vim.hl.hl_op()
 end)
 
--- highlight long lines and add more patterns for errorformat
+-- add more patterns for errorformat
 vim.cmd([[
  set efm^=\%\\s%#%\\d%#:%#\ %#from\ %f:%l:%m,IN\ %f:%l:%m,
 ]])
-vim.cmd.match([[ErrorMsg /\%121v.\+/]])
+
+-- Highlight long lines except in Markdown. Matches are window-local.
+aucmd({ 'WinEnter', 'BufWinEnter' }, settings_augroup, '*', function()
+  if vim.bo.filetype == 'markdown' then
+    vim.cmd.match('none')
+  else
+    vim.cmd.match([[ErrorMsg /\%121v.\+/]])
+  end
+end)
 
 aucmd('BufEnter', 'rooter_group', '*', function()
   utils.rooter({ 'static_core', 'ets2panda' },{ 'workspace', 'builds' }, { '.git' })

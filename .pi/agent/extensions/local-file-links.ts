@@ -14,7 +14,9 @@ function fileUrl(target: string, cwd: string): string | undefined {
   try {
     const path = resolve(cwd, decodeURIComponent(target.split("#", 1)[0].replace(/\\([()])/g, "$1")));
     if (!statSync(path, { throwIfNoEntry: false })?.isFile()) return;
-    return pathToFileURL(path).href;
+    // A Pi-only handler chooses Neovim for text and delegates everything else
+    // to the normal desktop opener, without changing file-type associations.
+    return pathToFileURL(path).href.replace(/^file:/, "pi-relative-file:");
   } catch {
     // Invalid percent escapes, inaccessible files, etc.: keep the original link.
   }
@@ -57,7 +59,8 @@ export function rewriteLocalFileLinks(markdown: string, cwd: string): string {
 export default function (pi: ExtensionAPI) {
   let cwd = process.cwd();
   pi.on("session_start", (_event, ctx) => {
-    cwd = ctx.sessionManager.getCwd();
+    // A resumed session may belong to a different directory than Pi's launch cwd.
+    cwd = ctx.sessionManager.getHeader()?.cwd || ctx.sessionManager.getCwd();
   });
   pi.registerMarkdownTransformer((markdown, { isStreaming }) => {
     return isStreaming ? markdown : rewriteLocalFileLinks(markdown, cwd);
